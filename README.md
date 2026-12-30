@@ -18,7 +18,7 @@
 |---|---|
 | `getTodayLessons` | 返回当日课表（科目、教师、起止时间、是否当前/已过） |
 | `getCurrent` | 当前课程状态；课间与其它状态返回 `none` |
-| `notify` | 请求 ClassIsland 播放提醒（标题/正文时长、语音、强调、置顶、等待播放完成） |
+| `notify` | 请求 ClassIsland 播放提醒（标题/正文时长、语音、强调、置顶、等待播放完成；长正文自动滚动） |
 | `broadcast` | 触发 ClassIsland 的「广播信号」行动 |
 | `getStatus` | 通道、连接、课程、通知的综合状态 |
 | 事件 | `lessonStateChanged`、`notificationFinished` |

@@ -1,6 +1,7 @@
 using System.Net.WebSockets;
 using System.Text;
 using System.Text.Json.Nodes;
+using CyreneClassIslandConnector.Services;
 using CyreneClassIslandConnector.Services.Transport;
 
 namespace CCIC.SmokeTest;
@@ -16,6 +17,8 @@ internal static class Program
     {
         Console.OutputEncoding = Encoding.UTF8;
         Console.WriteLine("昔连协议冒烟测试开始……");
+
+        RunNotificationTextTests();
 
         await using var server = WebSocketServer.BindWithFallback(13093, 3, out var port, out var failed);
         server.TextMessageReceived += async (session, text) =>
@@ -85,6 +88,20 @@ internal static class Program
 
         Console.WriteLine(_failures == 0 ? "全部通过♪" : $"失败 {_failures} 项");
         return _failures == 0 ? 0 : 1;
+    }
+
+    /// <summary>
+    /// 验证提醒正文什么时候改用滚动文本（不依赖 ClassIsland / Avalonia）。
+    /// </summary>
+    private static void RunNotificationTextTests()
+    {
+        Check(!CCICNotificationText.ShouldRoll("恭喜 张三 被抽中啦♪"), "短正文仍用简单文本");
+        Check(!CCICNotificationText.ShouldRoll(new string('字', 26)), "26 个全角字尚不滚动");
+        Check(CCICNotificationText.ShouldRoll(new string('字', 27)), "超过 26 个全角字改用滚动文本");
+        Check(Math.Abs(CCICNotificationText.DisplayUnits("ABC, DEF") - 4d) < 0.001, "半角字母与空格按半个全角字计");
+        Check(CCICNotificationText.ShouldRoll("恭喜 " + string.Join(", ", Enumerable.Repeat("张三", 10)) + " 被抽中啦♪"), "十人长名单自动滚动");
+        Check(!CCICNotificationText.ShouldRoll(""), "空文本不滚动");
+        Check(!CCICNotificationText.ShouldRoll(null), "null 文本不滚动");
     }
 
     /// <summary>

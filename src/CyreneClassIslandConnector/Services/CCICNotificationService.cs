@@ -78,14 +78,7 @@ public class CCICNotificationService
                         content.Color = new SolidColorBrush(Color.Parse("#F58FBF"));
                     }
                 }),
-            OverlayContent = NotificationContent.CreateSimpleTextContent(
-                request.Content ?? "",
-                content =>
-                {
-                    content.Duration = TimeSpan.FromSeconds(contentSeconds);
-                    content.IsSpeechEnabled = speech;
-                    content.SpeechContent = StripDecorations(request.Content ?? "");
-                }),
+            OverlayContent = CreateOverlayContent(request.Content ?? "", contentSeconds, speech),
             RequestNotificationSettings = new NotificationSettings
             {
                 IsSettingsEnabled = true,
@@ -130,6 +123,26 @@ public class CCICNotificationService
             ["titleDuration"] = titleSeconds,
             ["contentDuration"] = contentSeconds
         };
+    }
+
+    /// <summary>
+    /// 构建提醒正文：普通正文用简单文本模板；超过 <see cref="CCICNotificationText.RollingThreshold"/> 时
+    /// 改用滚动文本模板，避免单行省略号把长名单截掉。
+    /// </summary>
+    private static NotificationContent CreateOverlayContent(string text, int contentSeconds, bool speech)
+    {
+        var duration = TimeSpan.FromSeconds(contentSeconds);
+        var speechContent = StripDecorations(text);
+        void Configure(NotificationContent content)
+        {
+            content.Duration = duration;
+            content.IsSpeechEnabled = speech;
+            content.SpeechContent = speechContent;
+        }
+
+        return CCICNotificationText.ShouldRoll(text)
+            ? NotificationContent.CreateRollingTextContent(text, duration, CCICNotificationText.RollingRepeatCount, Configure)
+            : NotificationContent.CreateSimpleTextContent(text, Configure);
     }
 
     /// <summary>取消正在播放的昔连提醒。</summary>

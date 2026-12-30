@@ -21,6 +21,7 @@
   <ItemGroup>
     <!-- 只引用传输层源码，不依赖 ClassIsland，便于在开发机上独立验证协议。 -->
     <Compile Include="..\..\src\CyreneClassIslandConnector\Services\Transport\WebSocketServer.cs" Link="Transport\WebSocketServer.cs" />
+    <Compile Include="..\..\src\CyreneClassIslandConnector\Services\CCICNotificationText.cs" Link="Services\CCICNotificationText.cs" />
   </ItemGroup>
 
 </Project>
